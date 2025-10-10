@@ -1,0 +1,30 @@
+name: JardamchyBot Auto Runner
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+  schedule:
+    - cron: "0 * * * *" # Ар саат сайын текшерип иштетет
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Build with Maven
+        run: mvn package -DskipTests
+
+      - name: Run JardamchyBot
+        run: |
+          java -jar target/JardamchyBot-1.0-SNAPSHOT-shaded.jar
