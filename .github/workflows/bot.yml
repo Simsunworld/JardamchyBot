@@ -1,9 +1,38 @@
+#name: JardamchyBot Runner
+#
+#on:
+#  schedule:
+#    - cron: "*/1 * * * *"  # Ар 1 мүнөт сайын
+#  workflow_dispatch:        # Кол менен иштетүү
+#
+#jobs:
+#  run-bot:
+#    runs-on: ubuntu-latest
+#
+#    steps:
+#      - name: Checkout code
+#        uses: actions/checkout@v4
+#
+#      - name: Set up Java
+#        uses: actions/setup-java@v4
+#        with:
+#          java-version: '21'
+#          distribution: 'temurin'
+#
+#      - name: Build with Maven
+#        run: mvn clean compile assembly:single
+#
+#      - name: Run JardamchyBot
+#        run: |
+#          echo "=== 🤖 JardamchyBot иштеп баштады ==="
+#          java -jar target/JardamchyBot-1.0-SNAPSHOT-jar-with-dependencies.jar
+
 name: JardamchyBot Runner
 
 on:
   schedule:
-    - cron: "*/1 * * * *"  # Ар 1 мүнөт сайын
-  workflow_dispatch:        # Кол менен иштетүү
+    - cron: "*/1 * * * *"
+  workflow_dispatch:
 
 jobs:
   run-bot:
@@ -13,16 +42,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           java-version: '21'
           distribution: 'temurin'
+          cache: 'maven'
 
-      - name: Build with Maven
-        run: mvn clean compile assembly:single
-
-      - name: Run JardamchyBot
+      - name: Build and run with Maven
         run: |
           echo "=== 🤖 JardamchyBot иштеп баштады ==="
-          java -jar target/JardamchyBot-1.0-SNAPSHOT-jar-with-dependencies.jar
+          mvn clean compile exec:java -Dexec.mainClass="peaksoft.java15.HeadHunterAutoPoster"
