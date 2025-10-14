@@ -1,9 +1,10 @@
-name: HeadHunter AutoPoster
+name: JardamchyBot Auto Runner
 
 on:
   schedule:
-    - cron: '*/1 * * * *' # ар 1 мүнөт сайын иштетет
-  workflow_dispatch: # кол менен да иштетсе болот
+    # Ар 1 мүнөт сайын
+    - cron: "*/1 * * * *"
+  workflow_dispatch: # кол менен да иштетүүгө уруксат берет
 
 jobs:
   run-bot:
@@ -16,11 +17,11 @@ jobs:
       - name: Set up Java
         uses: actions/setup-java@v3
         with:
-          java-version: '21'
           distribution: 'temurin'
+          java-version: '21'
 
-      - name: Build project with Maven
-        run: mvn clean package -DskipTests
+      - name: Build with Maven
+        run: mvn clean package
 
-      - name: Run HeadHunter Bot
-        run: java -jar target/JardamchyBot-1.0-SNAPSHOT-shaded.jar
+      - name: Run JardamchyBot
+        run: java -jar target/JardamchyBot-1.0-SNAPSHOT.jar
