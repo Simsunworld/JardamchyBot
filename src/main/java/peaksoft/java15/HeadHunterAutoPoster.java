@@ -19,7 +19,8 @@ public class HeadHunterAutoPoster {
     private static final String BOT_TOKEN = "8480493930:AAH1XP_S4F7dLI6Gaw5cKVo4lqT78U2c9j4";
     private static final String CHAT_ID = "@devadskg";
 
-    private static final String HH_API_URL = "https://api.hh.ru/vacancies?area=113&per_page=5&page=0";
+    // Орто Азия өлкөлөрү: Кыргызстан (143), Казахстан (158), Өзбекстан (160)
+    private static final String HH_API_URL = "https://api.hh.ru/vacancies?area=143&area=158&area=160&per_page=5&page=0";
 
     public static void main(String[] args) {
         System.out.println("🤖 HeadHunter AutoPoster иштеп жатат...");
