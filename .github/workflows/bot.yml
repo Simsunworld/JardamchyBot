@@ -2,7 +2,7 @@ name: JardamchyBot Runner
 
 on:
   schedule:
-    - cron: "*/5 * * * *"  # Ар 5 мүнөт сайын
+    - cron: "*/1 * * * *"  # Ар 1 мүнөт сайын
   workflow_dispatch:        # Кол менен иштетүү
 
 jobs:
