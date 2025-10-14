@@ -5,4 +5,7 @@ public class Test {
         System.out.println("🔍 Тест башталды...");
         checkAndSend();
     }
+
+    private static void checkAndSend() {
+    }
 }
