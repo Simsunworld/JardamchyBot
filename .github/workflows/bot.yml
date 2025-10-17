@@ -1,55 +1,174 @@
-#name: JardamchyBot Runner
-#
-#on:
-#  schedule:
-#    - cron: "*/1 * * * *"  # Ар 1 мүнөт сайын
-#  workflow_dispatch:        # Кол менен иштетүү
-#
-#jobs:
-#  run-bot:
-#    runs-on: ubuntu-latest
-#
-#    steps:
-#      - name: Checkout code
-#        uses: actions/checkout@v4
-#
-#      - name: Set up Java
-#        uses: actions/setup-java@v4
-#        with:
-#          java-version: '21'
-#          distribution: 'temurin'
-#
-#      - name: Build with Maven
-#        run: mvn clean compile assembly:single
-#
-#      - name: Run JardamchyBot
-#        run: |
-#          echo "=== 🤖 JardamchyBot иштеп баштады ==="
-#          java -jar target/JardamchyBot-1.0-SNAPSHOT-jar-with-dependencies.jar
+  package peaksoft.java15;
+    
+    import java.net.HttpURLConnection;
+    import java.net.URL;
+    import java.net.URLEncoder;
+    import java.io.OutputStream;
+    import java.util.HashSet;
+    import java.util.Set;
+    import org.json.JSONArray;
+    import org.json.JSONObject;
+    import java.io.BufferedReader;
+    import java.io.InputStreamReader;
+    import java.nio.file.Files;
+    import java.nio.file.Paths;
+    import java.nio.file.StandardOpenOption;
+    
+    public class HeadHunterAutoPoster {
 
-name: JardamchyBot Runner
+    private static Set<String> postedIds = new HashSet<>();
+    private static Set<String> postedLinks = new HashSet<>();
+    private static Set<String> postedTitles = new HashSet<>();
 
-on:
-  schedule:
-    - cron: "*/1 * * * *"
-  workflow_dispatch:
+    private static final String BOT_TOKEN = "8480493930:AAH1XP_S4F7dLI6Gaw5cKVo4lqT78U2c9j4";
+    private static final String CHAT_ID = "@devadskg";
+    private static final String POSTED_FILE = "posted.json";
 
-jobs:
-  run-bot:
-    runs-on: ubuntu-latest
+    private static final String[] AREA_IDS = {"417", "398", "860", "795", "762"};
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+    public static void main(String[] args) {
+    System.out.println("=== 🤖 JardamchyBot иштеп баштады ===");
+    
+    loadPostedData();
+    
+    testTelegramConnection();
+    
+    System.out.println("♾️ Тайм коюусуз, дайыма иштеген режим...");
+    
+    while (true) {
+    try {
+    checkAndSend();
+    Thread.sleep(60000);
+    } catch (InterruptedException e) {
+  System.err.println("❌ Күтүү убагында ката: " + e.getMessage());
+            } catch (Exception e) {
+                System.err.println("❌ Негизги ката: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }
+    }
 
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-          cache: 'maven'
+    private static void loadPostedData() {
+        try {
+            if (Files.exists(Paths.get(POSTED_FILE))) {
+                String content = new String(Files.readAllBytes(Paths.get(POSTED_FILE)), "UTF-8");
+    JSONArray arr = new JSONArray(content);
+    for (int i = 0; i < arr.length(); i++) {
+    JSONObject obj = arr.getJSONObject(i);
+    postedIds.add(obj.getString("id"));
+    postedLinks.add(obj.getString("link"));
+    postedTitles.add(obj.getString("title"));
+  }
+  System.out.println("✅ Эски жөнөтүлгөн вакансиялар файлдан жүктөлдү: " + postedIds.size());
+            }
+        } catch (Exception e) {
+            System.err.println("❌ posted.json окууда ката: " + e.getMessage());
+        }
+    }
 
-      - name: Build and run with Maven
-        run: |
-          echo "=== 🤖 JardamchyBot иштеп баштады ==="
-          mvn clean compile exec:java -Dexec.mainClass="peaksoft.java15.HeadHunterAutoPoster"
+    private static void savePostedData(String id, String link, String title) {
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("id", id);
+    obj.put("link", link);
+    obj.put("title", title);
+    
+    String line = obj.toString() + "\n";
+    Files.write(Paths.get(POSTED_FILE), line.getBytes("UTF-8"), StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+
+  } catch (Exception e) {
+  System.err.println("❌ posted.json жазууда ката: " + e.getMessage());
+        }
+    }
+
+    private static void testTelegramConnection() {
+        String testMessage = "🤖 JardamchyBot иштеп жатат!\n" +
+                                                    "📍 Убакыт: " + java.time.LocalDateTime.now() + "\n" +
+                                                    "✅ Тест кат ийгиликтүү жетти!";
+    sendToTelegram(testMessage);
+  }
+
+    public static void checkAndSend() {
+    try {
+    checkAndSendViaAPI();
+  } catch (Exception e) {
+  System.err.println("❌ Негизги ката: " + e.getMessage());
+        }
+    }
+
+    private static void checkAndSendViaAPI() {
+        for (String areaId : AREA_IDS) {
+            try {
+                String apiUrl = "https://api.hh.ru/vacancies?area=" + areaId + "&per_page=10&page=0";
+                                        URL url = new URL(apiUrl);
+                                        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                                        conn.setRequestMethod("GET");
+                                        conn.setRequestProperty("User-Agent", "JardamchyBot/1.0");
+                                        conn.setRequestProperty("Accept", "application/json");
+                                        conn.setConnectTimeout(15000);
+                                        conn.setReadTimeout(15000);
+                                        
+                                        BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
+                                        StringBuilder response = new StringBuilder();
+                                        String line;
+                                        while ((line = reader.readLine()) != null) response.append(line);
+                                        reader.close();
+                                        
+                                        JSONObject jsonResponse = new JSONObject(response.toString());
+                                        JSONArray vacancies = jsonResponse.getJSONArray("items");
+                                        
+                                        for (int i = 0; i < vacancies.length(); i++) {
+                                        JSONObject vacancy = vacancies.getJSONObject(i);
+                                        String title = vacancy.getString("name");
+                                        String link = vacancy.getString("alternate_url");
+                                        String id = vacancy.getString("id");
+                                        JSONObject employer = vacancy.getJSONObject("employer");
+                                        String company = employer.getString("name");
+                                        
+                                        String uniqueKey = title.toLowerCase() + "|" + company.toLowerCase();
+                                        
+                                        if (!postedIds.contains(id) && !postedLinks.contains(link) && !postedTitles.contains(uniqueKey)) {
+                                        String message = "🎯 Жаңы вакансия HeadHunter'дан!\n" +
+                                        "🏢 Компания: " + company + "\n" +
+                                        "💼 Вакансия: " + title + "\n" +
+                                        "🔗 Толук маалымат: " + link;
+                                        
+                                        if (sendToTelegram(message)) {
+                                        postedIds.add(id);
+                                        postedLinks.add(link);
+                                        postedTitles.add(uniqueKey);
+                                        savePostedData(id, link, uniqueKey);
+  }
+  }
+  }
+
+  } catch (Exception e) {
+  System.err.println("❌ HH API катасы: " + e.getMessage());
+            }
+        }
+    }
+
+    private static boolean sendToTelegram(String message) {
+        try {
+            String urlString = "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage";
+    URL url = new URL(urlString);
+    HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+    conn.setRequestMethod("POST");
+    conn.setDoOutput(true);
+    conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+    
+    String postData = "chat_id=" + CHAT_ID + "&text=" + URLEncoder.encode(message, "UTF-8");
+    
+    try (OutputStream os = conn.getOutputStream()) {
+    os.write(postData.getBytes("UTF-8"));
+  }
+
+    int code = conn.getResponseCode();
+    return code == 200;
+
+  } catch (Exception e) {
+  System.err.println("❌ Telegram катасы: " + e.getMessage());
+    return false;
+  }
+  }
+  }

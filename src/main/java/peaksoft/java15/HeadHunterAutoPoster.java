@@ -17,11 +17,9 @@ public class HeadHunterAutoPoster {
     private static Set<String> postedLinks = new HashSet<>();
     private static Set<String> postedTitles = new HashSet<>();
 
-    // Түз эле коддо кошуу
     private static final String BOT_TOKEN = "8480493930:AAH1XP_S4F7dLI6Gaw5cKVo4lqT78U2c9j4";
-    private static final String CHAT_ID = "@devadskg"; // же чыныгы chat_id
+    private static final String CHAT_ID = "@devadskg";
 
-    // Орто Азия өлкөлөрүнүн аймак коддору
     private static final String[] AREA_IDS = {"417", "398", "860", "795", "762"};
 
     public static void main(String[] args) {
@@ -29,7 +27,6 @@ public class HeadHunterAutoPoster {
         System.out.println("🤖 Бот: " + BOT_TOKEN.substring(0, 10) + "...");
         System.out.println("💬 Чат: " + CHAT_ID);
 
-        // Тест кат жөнөтүү
         testTelegramConnection();
 
         System.out.println("♾️ Тайм коюусуз, дайыма иштеген режим...");
@@ -37,7 +34,7 @@ public class HeadHunterAutoPoster {
         while (true) {
             try {
                 checkAndSend();
-                Thread.sleep(60000); // 60 секунд күтүү
+                Thread.sleep(60000);
             } catch (InterruptedException e) {
                 System.err.println("❌ Күтүү убагында ката: " + e.getMessage());
             } catch (Exception e) {
@@ -156,13 +153,11 @@ public class HeadHunterAutoPoster {
                             System.out.println("✅ Вакансия жөнөтүлдү: " + title);
                             newVacancies++;
 
-                            // Вакансиялар ортосунда кыска күтүү
                             Thread.sleep(1000);
                         }
                     }
                 }
 
-                // Аймактар ортосунда кыска күтүү
                 Thread.sleep(2000);
 
             } catch (Exception e) {
